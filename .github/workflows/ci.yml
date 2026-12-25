@@ -1,6 +1,7 @@
 name: CI
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -14,4 +15,9 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: maven
-      - run: mvn --batch-mode --no-transfer-progress verify
+      # Maven Central rate-limits shared runners (HTTP 429), so wait and retry.
+      - run: >
+          mvn --batch-mode --no-transfer-progress
+          -Daether.connector.http.retryHandler.count=8
+          -Daether.connector.http.retryHandler.interval=10000
+          verify
